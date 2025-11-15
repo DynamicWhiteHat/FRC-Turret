@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -23,16 +24,11 @@ public class RobotContainer {
   }
 
   private void configureSubsystems() {
-    switch (Constants.kCurrentMode) {
-      case REAL:
-        m_shooter = new Shooter(new TurretIOKraken(1), new FlywheelIOKraken(1, 2));
-        break;
-      case PROTO:
-      case SIM:
-        System.out.println("Sim");
-        m_shooter = new Shooter(new TurretIOSim(), new FlywheelIOSim());
-        break;
-      case REPLAY:
+    if (RobotBase.isReal()) {
+      m_shooter = new Shooter(new TurretIOKraken(1), new FlywheelIOKraken(1, 2));
+    } else {
+      System.out.println("Sim");
+      m_shooter = new Shooter(new TurretIOSim(), new FlywheelIOSim());
     }
   }
 
