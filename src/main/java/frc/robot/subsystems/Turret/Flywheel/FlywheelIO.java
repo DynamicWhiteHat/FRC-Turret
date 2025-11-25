@@ -27,5 +27,5 @@ public interface FlywheelIO {
 
   public void stopFlywheel();
 
-  public void setPID(double P, double I, double D);
+  public void setPIDFF(double P, double I, double D, double S);
 }

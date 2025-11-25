@@ -19,7 +19,6 @@ import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.ConnectedMotorValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -137,25 +136,19 @@ public class TurretIOKraken implements TurretIO {
   }
 
   @Override
-  public void setAngle(Rotation2d desiredAngle, double feedforward) {
+  public void setAngle(Rotation2d desiredAngle) {
     double value = desiredAngle.getRadians();
-    // clamp vs >360
-    value =
-        MathUtil.clamp(
-            value, TurretConstants.kMinAngle.getRadians(), TurretConstants.kMaxAngle.getRadians());
-    desiredAngle = Rotation2d.fromRadians(value);
-
     m_desiredAngle = desiredAngle;
-    m_motor.setControl(
-        m_positionControl.withPosition(desiredAngle.getRotations()).withFeedForward(feedforward));
+    m_motor.setControl(m_positionControl.withPosition(value));
   }
 
   @Override
-  public void setPID(double P, double I, double D) {
+  public void setPIDFF(double P, double I, double D, double S) {
     var slot0Configs = new Slot0Configs();
     slot0Configs.kP = P;
     slot0Configs.kI = I;
     slot0Configs.kD = D;
+    slot0Configs.kS = S;
     m_motor.getConfigurator().apply(slot0Configs);
   }
 

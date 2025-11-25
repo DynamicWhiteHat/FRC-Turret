@@ -20,9 +20,9 @@ public interface TurretIO {
 
   public void setVoltage(double voltage);
 
-  public void setAngle(Rotation2d desiredAngle, double feedforward);
+  public void setAngle(Rotation2d desiredAngle);
 
-  public void setPID(double P, double I, double D);
+  public void setPIDFF(double P, double I, double D, double S);
 
   public void resetEncoder();
 }

@@ -41,12 +41,12 @@ public class TurretIOSim implements TurretIO {
   }
 
   @Override
-  public void setAngle(Rotation2d desiredAngle, double feedforward) {
+  public void setAngle(Rotation2d desiredAngle) {
     m_controller.setSetpoint(desiredAngle.getDegrees());
   }
 
   @Override
-  public void setPID(double P, double I, double D) {
+  public void setPIDFF(double P, double I, double D, double FF) {
     m_controller.setPID(P, I, D);
   }
 

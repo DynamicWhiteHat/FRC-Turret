@@ -5,6 +5,7 @@ import frc.robot.subsystems.Turret.Shooter.ShooterProfiles;
 import frc.robot.util.SubsystemProfiles;
 import java.util.HashMap;
 import java.util.Map;
+import org.littletonrobotics.junction.Logger;
 
 public class RobotState {
   private static RobotState m_instance;
@@ -23,6 +24,7 @@ public class RobotState {
     Map<RobotAction, Runnable> periodicHash = new HashMap<>();
     periodicHash.put(RobotAction.kTeleopDefault, () -> {});
     periodicHash.put(RobotAction.kAutoDefault, () -> {});
+    periodicHash.put(RobotAction.kShooting, () -> {});
     m_profiles = new SubsystemProfiles<>(periodicHash, RobotAction.kTeleopDefault);
   }
 
@@ -31,17 +33,20 @@ public class RobotState {
     switch (newAction) {
       case kAutoDefault:
         newShooterProfiles = ShooterProfiles.kIdle;
+        m_profiles.setCurrentProfile(RobotAction.kAutoDefault);
         break;
       case kShooting:
         newShooterProfiles = ShooterProfiles.kShooting;
+        m_profiles.setCurrentProfile(RobotAction.kShooting);
         break;
       case kTeleopDefault:
         newShooterProfiles = ShooterProfiles.kIdle;
+        m_profiles.setCurrentProfile(RobotAction.kTeleopDefault);
         break;
     }
 
     if (m_shooter.getState() != newShooterProfiles) {
-      m_shooter.setState(newShooterProfiles);
+      m_shooter.updateState(newShooterProfiles);
     }
   }
 
@@ -74,5 +79,11 @@ public class RobotState {
       m_instance = new RobotState(shooter);
     }
     return m_instance;
+  }
+
+  public void updateRobotState() {
+    m_profiles.getPeriodicFunction().run();
+    Logger.recordOutput("RobotAction", m_profiles.getCurrentProfile());
+    Logger.recordOutput("ShooterAction", m_shooter.getState());
   }
 }

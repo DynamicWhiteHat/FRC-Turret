@@ -27,7 +27,7 @@ public class Constants {
   }
 
   public static final class Ports {
-    public static final int kDriverControllerPort = 1;
+    public static final int kDriverControllerPort = 0;
   }
 
   public static final class TurretConstants {
@@ -62,6 +62,7 @@ public class Constants {
     public static final double skP = 1;
     public static final double skI = 1;
     public static final double skD = 1;
+    public static final double kFeedForward = 1;
 
     // SIM
     public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);

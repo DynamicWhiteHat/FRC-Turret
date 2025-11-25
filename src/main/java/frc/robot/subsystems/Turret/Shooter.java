@@ -37,21 +37,30 @@ public class Shooter extends SubsystemBase {
     periodicHash.put(ShooterProfiles.kHoming, this::homingPeriodic);
     periodicHash.put(ShooterProfiles.kSetting, this::settingPeriodic);
     periodicHash.put(ShooterProfiles.kShooting, this::shootingPeriodic);
-    periodicHash.put(ShooterProfiles.kIdle, this::idlePerioic);
+    periodicHash.put(ShooterProfiles.kIdle, this::idlePeriodic);
     m_profiles = new SubsystemProfiles<>(periodicHash, ShooterProfiles.kHoming);
 
     if (RobotBase.isReal()) {
-      m_turretIO.setPID(TurretConstants.kP, TurretConstants.kI, TurretConstants.kD);
-      m_flywheelIO.setPID(FlywheelConstants.kP, FlywheelConstants.kI, FlywheelConstants.kD);
+      m_turretIO.setPIDFF(
+          TurretConstants.kP, TurretConstants.kI, TurretConstants.kD, TurretConstants.kFeedForward);
+      m_flywheelIO.setPIDFF(
+          FlywheelConstants.kP,
+          FlywheelConstants.kI,
+          FlywheelConstants.kD,
+          FlywheelConstants.kFeedForward);
     } else if (RobotBase.isSimulation()) {
-      m_turretIO.setPID(TurretConstants.skP, TurretConstants.skI, TurretConstants.skD);
-      m_flywheelIO.setPID(FlywheelConstants.skP, FlywheelConstants.skI, FlywheelConstants.skD);
+      m_turretIO.setPIDFF(
+          TurretConstants.skP,
+          TurretConstants.skI,
+          TurretConstants.skD,
+          TurretConstants.kFeedForward);
+      m_flywheelIO.setPIDFF(
+          FlywheelConstants.skP,
+          FlywheelConstants.skI,
+          FlywheelConstants.skD,
+          FlywheelConstants.kFeedForward);
     }
     updateState(ShooterProfiles.kSetting);
-  }
-
-  public void setState(ShooterProfiles newState) {
-    m_profiles.setCurrentProfile(newState);
   }
 
   public ShooterProfiles getState() {
@@ -64,6 +73,7 @@ public class Shooter extends SubsystemBase {
     m_flywheelIO.updateInputs(m_FlywheelInputs);
     Logger.processInputs("Turret/Base", m_TurretInputs);
     Logger.processInputs("Flywheel/Base", m_FlywheelInputs);
+    Logger.recordOutput("Shooter/state", getState());
   }
 
   public void updateState(ShooterProfiles state) {
@@ -80,14 +90,16 @@ public class Shooter extends SubsystemBase {
   }
 
   public void shootingPeriodic() {
+    Logger.recordOutput("shooterdoingstuff", true);
     m_flywheelIO.runFlywheel(2);
   }
 
-  public void idlePerioic() {
+  public void idlePeriodic() {
+    Logger.recordOutput("shooterdoingstuff", false);
     m_flywheelIO.stopFlywheel();
   }
 
   public void settingPeriodic() {
-    m_turretIO.setAngle(Rotation2d.fromDegrees(m_desiredAngle), TurretConstants.kFeedForward);
+    m_turretIO.setAngle(Rotation2d.fromDegrees(m_desiredAngle));
   }
 }

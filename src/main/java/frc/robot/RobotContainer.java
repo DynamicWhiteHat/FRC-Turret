@@ -1,6 +1,5 @@
 package frc.robot;
 
-import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -10,6 +9,8 @@ import frc.robot.subsystems.Turret.Flywheel.FlywheelIOSim;
 import frc.robot.subsystems.Turret.Shooter;
 import frc.robot.subsystems.Turret.Turret.TurretIOKraken;
 import frc.robot.subsystems.Turret.Turret.TurretIOSim;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
 
 public class RobotContainer {
   private final CommandXboxController m_controller =
@@ -24,11 +25,19 @@ public class RobotContainer {
   }
 
   private void configureSubsystems() {
-    if (RobotBase.isReal()) {
-      m_shooter = new Shooter(new TurretIOKraken(1), new FlywheelIOKraken(1, 2));
-    } else {
-      System.out.println("Sim");
-      m_shooter = new Shooter(new TurretIOSim(), new FlywheelIOSim());
+    switch (Constants.kCurrentMode) {
+      case REAL:
+        m_shooter = new Shooter(new TurretIOKraken(1), new FlywheelIOKraken(1, 2));
+        break;
+      case PROTO:
+      case SIM:
+        for (int i = 0; i < 100; i++) {
+          System.out.println("Sim");
+        }
+        m_shooter = new Shooter(new TurretIOSim(), new FlywheelIOSim());
+        Logger.addDataReceiver(new NT4Publisher());
+        break;
+      case REPLAY:
     }
   }
 
@@ -42,6 +51,7 @@ public class RobotContainer {
         .onTrue(
             Commands.runOnce(
                 () -> {
+                  Logger.recordOutput("here", true);
                   RobotState.getInstance().updateRobotAction(RobotAction.kShooting);
                 }));
     m_controller
@@ -49,6 +59,7 @@ public class RobotContainer {
         .onFalse(
             Commands.runOnce(
                 () -> {
+                  Logger.recordOutput("here", false);
                   RobotState.getInstance().updateRobotAction(RobotAction.kTeleopDefault);
                 }));
   }

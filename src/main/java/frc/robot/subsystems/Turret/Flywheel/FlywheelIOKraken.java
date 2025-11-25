@@ -171,11 +171,12 @@ public class FlywheelIOKraken implements FlywheelIO {
   }
 
   @Override
-  public void setPID(double P, double I, double D) {
+  public void setPIDFF(double P, double I, double D, double S) {
     var slot0Configs = new Slot0Configs();
     slot0Configs.kP = P;
     slot0Configs.kI = I;
     slot0Configs.kD = D;
+    slot0Configs.kS = S;
     m_topMotor.getConfigurator().apply(slot0Configs);
     m_bottomMotor.getConfigurator().apply(slot0Configs);
   }
