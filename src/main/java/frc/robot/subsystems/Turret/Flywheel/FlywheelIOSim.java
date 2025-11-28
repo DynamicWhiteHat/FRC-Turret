@@ -51,12 +51,14 @@ public class FlywheelIOSim implements FlywheelIO {
 
   @Override
   public void runFlywheel(double speed) {
+    setVoltage(speed);
     m_controller.setSetpoint(speed);
     m_bottomSim.setInputVoltage(speed);
   }
 
   @Override
   public void stopFlywheel() {
+    setVoltage(0);
     m_topSim.setInputVoltage(0);
     m_bottomSim.setInputVoltage(0);
   }

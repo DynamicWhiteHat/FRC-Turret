@@ -74,6 +74,7 @@ public class Shooter extends SubsystemBase {
     Logger.processInputs("Turret/Base", m_TurretInputs);
     Logger.processInputs("Flywheel/Base", m_FlywheelInputs);
     Logger.recordOutput("Shooter/state", getState());
+    m_profiles.getPeriodicFunctionTimed().run();
   }
 
   public void updateState(ShooterProfiles state) {
